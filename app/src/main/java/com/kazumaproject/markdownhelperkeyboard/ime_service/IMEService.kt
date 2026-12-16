@@ -21321,19 +21321,8 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
     private fun handleTenKeyQwertyInput(string: String) {
         val spannable = createSpannableWithTail(string)
         requestCandidateRefresh(CandidateShowFlag.Updating, string)
-        if (!(shouldStartLiveConversion(string) && isFlickOnlyMode == true)) {
-            setComposingTextPreEdit(
-                inputString = string,
-                spannableString = spannable,
-                backgroundColor = if (customComposingTextPreference == true) {
-                    inputCompositionBackgroundColor
-                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
-                } else {
-                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
-                },
-                textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null
-            )
-        }
+        // setComposingText は 1打鍵に 1回だけ。編集前・編集後の表示を続けて 2回送ると、GeckoView の上のエディタ(Antigravity)で
+        // 1文字目が二重に入った(2026-12-16)。ライブ変換が無効なら、最後に残る編集後の表示だけを送る
         if (isLiveConversionEnable != true) {
             // ライブ変換が無効な場合は、入力されたテキストをそのまま表示します。
             setComposingTextAfterEdit(
@@ -21350,6 +21339,18 @@ class IMEService : InputMethodService(), LifecycleOwner, InputConnection,
                 } else {
                     null
                 }
+            )
+        } else if (!(shouldStartLiveConversion(string) && isFlickOnlyMode == true)) {
+            setComposingTextPreEdit(
+                inputString = string,
+                spannableString = spannable,
+                backgroundColor = if (customComposingTextPreference == true) {
+                    inputCompositionBackgroundColor
+                        ?: getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                } else {
+                    getColor(com.kazumaproject.core.R.color.char_in_edit_color)
+                },
+                textColor = if (customComposingTextPreference == true) inputCompositionTextColor else null
             )
         }
     }
